@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Task Tracker 2026</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .year {
+            color: #aaa;
+            font-size: 1.2rem;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .month-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        select {
+            background-color: #000;
+            color: #fff;
+            border: 1px solid #555;
+            padding: 8px 15px;
+            font-size: 1rem;
+            border-radius: 4px;
+        }
+
+        .pdf-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            background-color: #000;
+            color: #fff;
+            border: 1px solid #555;
+            padding: 8px 15px;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background-color: #222;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 40px;
+        }
+
+        th, td {
+            border: 1px solid #333;
+            padding: 12px 15px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #111;
+            font-weight: bold;
+        }
+
+        .editable {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .editable:hover {
+            background-color: #222;
+        }
+
+        input {
+            background-color: #000;
+            color: #fff;
+            border: 1px solid #555;
+            padding: 8px;
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        .add-row {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .add-row button {
+            padding: 10px 25px;
+            font-size: 1.1rem;
+        }
+
+        .instructions {
+            margin-top: 40px;
+            padding: 20px;
+            border: 1px solid #333;
+            background-color: #111;
+            font-size: 0.9rem;
+        }
+
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #ddd;
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .sno {
+            width: 50px;
+        }
+
+        .type, .platform {
+            width: 120px;
+        }
+
+        .revision {
+            width: 180px;
+        }
+
+        .bubbles-container {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .bubble {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .bubble.filled {
+            background-color: #fff;
+            color: #000;
+        }
+
+        .bubble:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+        }
+
+        .revision-label {
+            text-align: center;
+            margin-top: 5px;
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+
+        @media (max-width: 1024px) {
+            .revision {
+                width: 150px;
+            }
+            
+            .bubble {
+                width: 20px;
+                height: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .pdf-buttons {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            button {
+                flex: 1;
+            }
+
+            th, td {
+                padding: 8px 10px;
+                font-size: 0.9rem;
+            }
+
+            .type, .platform {
+                width: 100px;
+            }
+            
+            .revision {
+                width: 130px;
+            }
+            
+            .bubbles-container {
+                gap: 5px;
+            }
+            
+            .bubble {
+                width: 18px;
+                height: 18px;
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>DSA Task Tracker</h1>
+        <div class="year">2026</div>
+    </header>
+
+    <div class="controls">
+        <div class="month-selector">
+            <label for="monthSelect">Select Month:</label>
+            <select id="monthSelect">
+                <option value="1">January</option>
+                <option value="2">February</option>
+                <option value="3">March</option>
+                <option value="4">April</option>
+                <option value="5">May</option>
+                <option value="6">June</option>
+                <option value="7">July</option>
+                <option value="8">August</option>
+                <option value="9">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+            </select>
+        </div>
+
+        <div class="pdf-buttons">
+            <button id="monthPdf">Generate Month PDF</button>
+            <button id="allPdf">Generate Complete Report</button>
+        </div>
+    </div>
+
+    <table id="dsaTable">
+        <thead>
+            <tr>
+                <th class="sno">S.No.</th>
+                <th>Title</th>
+                <th>GitHub Link</th>
+                <th class="type">Type</th>
+                <th class="platform">Platform</th>
+                <th class="revision">Revision Status</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            <!-- Table rows will be generated here -->
+        </tbody>
+    </table>
+
+    <div class="add-row">
+        <button id="addRow">+ Add New Problem</button>
+    </div>
+
+    <div class="instructions">
+        <h3>How to use:</h3>
+        <ul>
+            <li>Select a month from the dropdown to view/edit problems for that month</li>
+            <li>Click on any cell to edit its content (except Revision column)</li>
+            <li>Click on bubbles in the Revision column to mark revision attempts (1-5)</li>
+            <li>Press Enter to save edits, Esc to cancel</li>
+            <li>Click "Add New Problem" to add a new entry for the current month</li>
+            <li>Use "Generate Month PDF" to create a PDF for the current month</li>
+            <li>Use "Generate Complete Report" to create a PDF of all problems solved in 2026</li>
+            <li>Data is automatically saved in your browser's local storage</li>
+        </ul>
+    </div>
+
+    <script>
+        // Data storage - Initialize with sample data if empty
+        let dsaData = JSON.parse(localStorage.getItem('dsaData2026')) || {
+            1: [
+                { sno: 1, title: "Two Sum", github: "https://github.com/example/two-sum", type: "Array", platform: "LeetCode", revision: 2 },
+                { sno: 2, title: "Reverse Linked List", github: "https://github.com/example/reverse-ll", type: "Linked List", platform: "LeetCode", revision: 0 }
+            ],
+            2: [
+                { sno: 1, title: "Binary Search", github: "https://github.com/example/binary-search", type: "Search", platform: "LeetCode", revision: 1 }
+            ],
+            3: [],
+            4: [],
+            5: [],
+            6: [],
+            7: [],
+            8: [],
+            9: [],
+            10: [],
+            11: [],
+            12: []
+        };
+
+        // Current month (1-12 for January-December)
+        let currentMonth = new Date().getMonth() + 1;
+        const monthSelect = document.getElementById('monthSelect');
+        const tableBody = document.getElementById('tableBody');
+        const addRowBtn = document.getElementById('addRow');
+        const monthPdfBtn = document.getElementById('monthPdf');
+        const allPdfBtn = document.getElementById('allPdf');
+
+        // Initialize month selector
+        monthSelect.value = currentMonth;
+        monthSelect.addEventListener('change', () => {
+            currentMonth = parseInt(monthSelect.value);
+            renderTable();
+        });
+
+        // Create bubble elements for revision column
+        function createBubbles(revisionCount, rowIndex) {
+            const container = document.createElement('div');
+            container.className = 'bubbles-container';
+            
+            // Create 5 bubbles
+            for (let i = 1; i <= 5; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = `bubble ${i <= revisionCount ? 'filled' : ''}`;
+                bubble.textContent = i;
+                bubble.dataset.index = i;
+                bubble.dataset.rowIndex = rowIndex;
+                
+                bubble.addEventListener('click', function() {
+                    const bubbleIndex = parseInt(this.dataset.index);
+                    const rowIdx = parseInt(this.dataset.rowIndex);
+                    
+                    // If clicking on the same filled bubble, unmark it and all higher ones
+                    if (bubbleIndex === revisionCount) {
+                        updateRevision(rowIdx, bubbleIndex - 1);
+                    } else {
+                        updateRevision(rowIdx, bubbleIndex);
+                    }
+                });
+                
+                container.appendChild(bubble);
+            }
+            
+            return container;
+        }
+
+        // Update revision count for a row
+        function updateRevision(rowIndex, newCount) {
+            if (dsaData[currentMonth] && dsaData[currentMonth][rowIndex]) {
+                dsaData[currentMonth][rowIndex].revision = newCount;
+                saveData();
+                renderTable();
+            }
+        }
+
+        // Render table for current month
+        function renderTable() {
+            tableBody.innerHTML = '';
+            const monthData = dsaData[currentMonth] || [];
+            
+            if (monthData.length === 0) {
+                const emptyRow = document.createElement('tr');
+                emptyRow.innerHTML = `
+                    <td colspan="6" style="text-align: center; color: #888;">
+                        No problems added for ${getMonthName(currentMonth)} yet. Click "Add New Problem" to get started.
+                    </td>
+                `;
+                tableBody.appendChild(emptyRow);
+                return;
+            }
+            
+            monthData.forEach((problem, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="sno">${problem.sno}</td>
+                    <td class="editable" data-field="title">${problem.title}</td>
+                    <td class="editable" data-field="github">${problem.github}</td>
+                    <td class="editable" data-field="type">${problem.type}</td>
+                    <td class="editable" data-field="platform">${problem.platform}</td>
+                    <td class="revision-cell"></td>
+                `;
+                
+                // Add bubbles to revision cell
+                const revisionCell = row.querySelector('.revision-cell');
+                const bubblesContainer = createBubbles(problem.revision || 0, index);
+                revisionCell.appendChild(bubblesContainer);
+                
+                // Add label below bubbles
+                const label = document.createElement('div');
+                label.className = 'revision-label';
+                label.textContent = `Attempts: ${problem.revision || 0}/5`;
+                revisionCell.appendChild(label);
+                
+                tableBody.appendChild(row);
+            });
+            
+            // Add event listeners for editing
+            document.querySelectorAll('.editable').forEach(cell => {
+                cell.addEventListener('click', startEditing);
+            });
+        }
+
+        // Start editing a cell
+        function startEditing(e) {
+            const cell = e.target;
+            const originalContent = cell.textContent;
+            const field = cell.getAttribute('data-field');
+            const rowIndex = cell.parentElement.rowIndex - 1; // -1 for header row
+            
+            // Create input field
+            const input = document.createElement('input');
+            input.value = originalContent;
+            input.style.width = '100%';
+            input.style.height = '100%';
+            
+            // Replace cell content with input
+            cell.textContent = '';
+            cell.appendChild(input);
+            input.focus();
+            
+            // Save on Enter, cancel on Escape
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    finishEditing(cell, input.value, field, rowIndex);
+                } else if (e.key === 'Escape') {
+                    cancelEditing(cell, originalContent);
+                }
+            });
+            
+            // Save on blur (when clicking outside)
+            input.addEventListener('blur', function() {
+                finishEditing(cell, input.value, field, rowIndex);
+            });
+        }
+
+        // Finish editing and save changes
+        function finishEditing(cell, newValue, field, rowIndex) {
+            cell.textContent = newValue;
+            
+            // Update data storage
+            if (dsaData[currentMonth] && dsaData[currentMonth][rowIndex]) {
+                dsaData[currentMonth][rowIndex][field] = newValue;
+                saveData();
+            }
+            
+            // Re-add click listener
+            cell.classList.add('editable');
+            cell.addEventListener('click', startEditing);
+        }
+
+        // Cancel editing
+        function cancelEditing(cell, originalContent) {
+            cell.textContent = originalContent;
+            cell.classList.add('editable');
+            cell.addEventListener('click', startEditing);
+        }
+
+        // Add new row
+        addRowBtn.addEventListener('click', () => {
+            if (!dsaData[currentMonth]) {
+                dsaData[currentMonth] = [];
+            }
+            
+            const newSno = dsaData[currentMonth].length + 1;
+            const newProblem = {
+                sno: newSno,
+                title: "New Problem",
+                github: "https://github.com/example/",
+                type: "Algorithm",
+                platform: "LeetCode",
+                revision: 0
+            };
+            
+            dsaData[currentMonth].push(newProblem);
+            saveData();
+            renderTable();
+        });
+
+        // Generate PDF for current month
+        monthPdfBtn.addEventListener('click', () => {
+            const monthName = getMonthName(currentMonth);
+            const year = 2026;
+            const monthData = dsaData[currentMonth] || [];
+            
+            if (monthData.length === 0) {
+                alert(`No data available for ${monthName} ${year}`);
+                return;
+            }
+            
+            generatePDF(
+                `${monthName}/${year}`, 
+                [['S.No.', 'Title', 'GitHub Link', 'Type', 'Platform', 'Revision']], 
+                monthData
+            );
+        });
+
+        // Generate PDF for all months
+        allPdfBtn.addEventListener('click', () => {
+            let allData = [];
+            let hasData = false;
+            
+            // Collect all data from all months
+            for (let month = 1; month <= 12; month++) {
+                const monthData = dsaData[month] || [];
+                if (monthData.length > 0) {
+                    hasData = true;
+                    // Add month header
+                    allData.push([{content: getMonthName(month) + " 2026", colSpan: 6, styles: {fontStyle: 'bold', fillColor: [220, 220, 220]}}]);
+                    
+                    // Add data rows
+                    monthData.forEach(problem => {
+                        allData.push([
+                            problem.sno,
+                            problem.title,
+                            problem.github,
+                            problem.type,
+                            problem.platform,
+                            `${problem.revision || 0}/5`
+                        ]);
+                    });
+                    
+                    // Add empty row for spacing
+                    allData.push(["", "", "", "", "", ""]);
+                }
+            }
+            
+            if (!hasData) {
+                alert("No data available for any month in 2026");
+                return;
+            }
+            
+            generatePDF(
+                "DSA Report", 
+                [['S.No.', 'Title', 'GitHub Link', 'Type', 'Platform', 'Revision']], 
+                allData,
+                true
+            );
+        });
+
+        // PDF generation function
+        function generatePDF(title, headers, data, isAllReport = false) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4'
+            });
+            
+            // Set minimal margins
+            const margin = 5;
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const usableWidth = pageWidth - 2 * margin;
+            
+            // Add title
+            doc.setFontSize(16);
+            doc.text(title, margin, margin + 5);
+            
+            // Prepare data for autotable
+            let tableData;
+            let tableHeaders;
+            
+            if (isAllReport) {
+                // For all report, data already includes month headers
+                tableHeaders = [];
+                tableData = data;
+            } else {
+                // For month report
+                tableHeaders = headers[0];
+                tableData = data.map(problem => [
+                    problem.sno,
+                    problem.title,
+                    problem.github,
+                    problem.type,
+                    problem.platform,
+                    `${problem.revision || 0}/5`
+                ]);
+            }
+            
+            // Generate table
+            doc.autoTable({
+                head: isAllReport ? [] : [tableHeaders],
+                body: tableData,
+                startY: margin + 10,
+                margin: { left: margin, right: margin },
+                styles: {
+                    fontSize: 10,
+                    cellPadding: 2,
+                    lineColor: [0, 0, 0],
+                    lineWidth: 0.1,
+                    textColor: [0, 0, 0]
+                },
+                headStyles: {
+                    fillColor: [240, 240, 240],
+                    textColor: [0, 0, 0],
+                    fontStyle: 'bold'
+                },
+                theme: 'plain',
+                tableWidth: 'auto',
+                columnStyles: {
+                    0: { cellWidth: 15 }, // S.No.
+                    1: { cellWidth: 45 }, // Title
+                    2: { cellWidth: 55 }, // GitHub Link
+                    3: { cellWidth: 25 }, // Type
+                    4: { cellWidth: 25 }, // Platform
+                    5: { cellWidth: 20 }  // Revision
+                }
+            });
+            
+            // Save the PDF
+            const filename = isAllReport ? 'DSA_Report_2026.pdf' : `DSA_${getMonthName(currentMonth)}_2026.pdf`;
+            doc.save(filename);
+        }
+
+        // Helper function to get month name
+        function getMonthName(monthNumber) {
+            const months = [
+                "January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"
+            ];
+            return months[monthNumber - 1];
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('dsaData2026', JSON.stringify(dsaData));
+        }
+
+        // Initialize the app
+        renderTable();
+    </script>
+</body>
+</html>
